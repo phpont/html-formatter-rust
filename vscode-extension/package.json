@@ -3,18 +3,87 @@
   "displayName": "Rust HTML Formatter",
   "description": "Format .html via a fast Rust binary (htmlfmt) over stdin/stdout.",
   "publisher": "rust-html-formatter",
-  "version": "0.1.1",
+  "version": "0.1.4",
   "engines": {
     "vscode": "^1.75.0"
   },
+  "icon": "logo.png",
   "categories": [
     "Formatters"
   ],
+  "keywords": [
+    "html",
+    "formatter",
+    "format",
+    "rust",
+    "html5ever"
+  ],
+  "galleryBanner": {
+    "color": "#0f172a",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/phpont/html-formatter-rust"
+  },
+  "homepage": "https://github.com/phpont/html-formatter-rust",
+  "bugs": {
+    "url": "https://github.com/phpont/html-formatter-rust/issues"
+  },
   "main": "./extension.js",
   "activationEvents": [
-    "onLanguage:html"
+    "onLanguage:html",
+    "onStartupFinished",
+    "onCommand:rust-html-formatter.format",
+    "onCommand:rust-html-formatter.installBinary"
   ],
   "contributes": {
+    "configuration": {
+      "title": "Rust HTML Formatter",
+      "properties": {
+        "rustHtmlFormatter.binaryPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to the htmlfmt binary. If empty, the extension will look in PATH, workspace target/release, and ~/.cargo/bin."
+        },
+        "rustHtmlFormatter.autoDiscoverWorkspace": {
+          "type": "boolean",
+          "default": true,
+          "description": "Search common locations (workspace target/*, ~/.cargo/bin) when binaryPath is not set."
+        },
+        "rustHtmlFormatter.formatOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Format HTML documents automatically on save using htmlfmt."
+        },
+        "rustHtmlFormatter.statusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a status bar item for quick formatting and elapsed time."
+        },
+        "rustHtmlFormatter.enableAutoDownload": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically download a matching htmlfmt binary from GitHub Releases if none is found."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "rust-html-formatter.format",
+        "title": "Rust HTML Formatter: Format Document"
+      },
+      {
+        "command": "rust-html-formatter.installBinary",
+        "title": "Rust HTML Formatter: Install/Select Binary"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "rust-html-formatter.format", "when": "resourceLangId == html" },
+        { "command": "rust-html-formatter.installBinary" }
+      ]
+    },
     "configurationDefaults": {
       "[html]": {
         "editor.defaultFormatter": "rust-html-formatter.rust-html-formatter"
@@ -26,6 +95,8 @@
     "url": "https://github.com/your-user/html-formatter-rust"
   },
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "prepare:bins": "node tools/get-binaries.js"
+  },
   "devDependencies": {}
 }

@@ -17,4 +17,15 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 ## [0.1.0] - 2025-09-30
 ### Added
 - Initial release with Rust `htmlfmt` binary, VS Code extension, and GitHub Actions workflow for multi-OS releases.
+## [0.1.4] - 2025-09-30
+### Added
+- VS Code status bar integration with elapsed time and quick action.
+- Format on Save support via `rustHtmlFormatter.formatOnSave`.
+- Auto-download of the appropriate `htmlfmt` binary from the latest GitHub Release on first run (configurable via `enableAutoDownload`).
+- Support for bundling platform binaries inside the VSIX for fully offline installs; discovery prefers packaged `bin/<platform>-<arch>/htmlfmt(.exe)`.
+- Extension README, Marketplace metadata (icon, keywords, banner, repo links).
+
+### Changed
+- Discovery order expanded and persisted user-level installed path.
+- UX improvements: prompt to select/install when binary is missing.
 

@@ -13,9 +13,10 @@
 
 Overview
 - Fast parsing with `html5ever` and pretty serialization that respects HTML semantics.
-- No temp files: streams editor content via stdin/stdout.
-- Drop‑in formatter for VS Code’s “Format Document” (Shift+Alt+F).
-- Completion popup shows exact elapsed time.
+- Plug‑and‑play VS Code extension: auto‑discovers or auto‑downloads the right `htmlfmt` binary.
+- Optional offline installs by bundling platform binaries in the VSIX.
+- Drop‑in formatter for VS Code’s “Format Document” (Shift+Alt+F) and Format on Save.
+- Status bar shows formatting status and elapsed time.
 
 Table of Contents
 - Install
@@ -29,22 +30,20 @@ Table of Contents
 - License
 
 Install
-1) Binary
-- Download from the GitHub Releases page and put it on your PATH.
-- Or build from source:
-  - Requirements: Rust (stable toolchain) and Cargo
-  - Build: `cargo build --release`
-  - Install to PATH:
-    - Linux/macOS: `sudo cp target/release/htmlfmt /usr/local/bin/`
-    - Windows (PowerShell): `Copy-Item target\release\htmlfmt.exe "$env:USERPROFILE\\.cargo\\bin\"` and ensure `%USERPROFILE%\.cargo\bin` is on PATH
-  - Alternatively: `cargo install --path .`
-
-2) VS Code extension
-- VSIX (recommended):
+1) VS Code extension
+- VSIX (local testing):
   - `npm i -g @vscode/vsce`
-  - `cd vscode-extension && vsce package && cd ..`
-  - `code --install-extension vscode-extension/*.vsix`
-- Dev Host: open `vscode-extension` in VS Code and press F5.
+  - `cd vscode-extension`
+  - Optional: bundle binaries for offline install → `npm run prepare:bins`
+  - `vsce package`
+  - `code --install-extension *.vsix`
+- Marketplace: see “Publish to Marketplace” below.
+
+2) Formatter binary (if needed)
+- The extension auto‑discovers `htmlfmt` in common locations or auto‑downloads it on first use (configurable). You can also build from source:
+  - `cargo build --release`
+  - Linux/macOS: `sudo cp target/release/htmlfmt /usr/local/bin/`
+  - Windows: `Copy-Item target\release\htmlfmt.exe "$env:USERPROFILE\\.cargo\\bin\"`
 
 Usage
 - Open a `.html` file in VS Code
@@ -59,6 +58,9 @@ How It Works
   - Insert line breaks and indentation between elements while keeping inline text intact
   - Handle void elements properly (`br`, `img`, `meta`, etc.)
 - Streaming: the binary reads stdin and writes formatted HTML to stdout; no filesystem writes.
+- VS Code integration:
+  - Commands: Format Document, Install/Select Binary
+  - Settings: binaryPath, autoDiscoverWorkspace, enableAutoDownload, statusBar, formatOnSave
 
 CLI Examples
 - Unix-like shells (format in place):
@@ -69,7 +71,14 @@ CLI Examples
 Benchmarks
 - Run: `cargo bench`
 - Uses Criterion with a large synthetic document.
-- Public API used: `htmlfmt::format_html(&str) -> io::Result<String>`.
+- Public API: `htmlfmt::format_html(&str) -> io::Result<String>`
+
+VS Code Extension Settings
+- `rustHtmlFormatter.binaryPath` (string)
+- `rustHtmlFormatter.autoDiscoverWorkspace` (boolean)
+- `rustHtmlFormatter.enableAutoDownload` (boolean)
+- `rustHtmlFormatter.statusBar` (boolean)
+- `rustHtmlFormatter.formatOnSave` (boolean)
 
 Troubleshooting
 - htmlfmt not found in PATH
@@ -90,6 +99,31 @@ Troubleshooting
 Security
 - No network calls. Data stays local.
 - The extension only launches the local `htmlfmt` process and communicates via stdin/stdout.
+
+Release Process (0.1.4)
+- Bump versions (done):
+  - Crate: `Cargo.toml` → `0.1.4`
+  - Extension: `vscode-extension/package.json` → `0.1.4`
+  - Changelog: `CHANGELOG.md` updated
+- Optional: bundle binaries into VSIX (offline installs)
+  - `cd vscode-extension && npm run prepare:bins`
+- Package the extension
+  - `vsce package`
+- Tag and push to trigger CI release assets
+  - `git add -A && git commit -m "chore: release v0.1.4"`
+  - `git tag -a v0.1.4 -m "v0.1.4"`
+  - `git push origin main && git push origin v0.1.4`
+- Verify assets on GitHub Releases and install the VSIX locally.
+
+Publish to Marketplace (VS Code)
+- Install tooling: `npm i -g @vscode/vsce`
+- Create a publisher (one‑time): `vsce create-publisher <your-publisher>`
+- Update `vscode-extension/package.json` → `publisher: "<your-publisher>"`
+- Login: `vsce login <your-publisher>` (use a Personal Access Token)
+- From `vscode-extension/`:
+  - If bundling binaries: `npm run prepare:bins`
+  - Publish: `vsce publish 0.1.4` (or just `vsce publish` after bumping version)
+- Test from the Marketplace page (verify auto‑download/packaged binaries work offline).
 
 Contributing
 - Issues and PRs are welcome. Please include minimal repro HTML when reporting formatting concerns.

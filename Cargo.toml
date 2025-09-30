@@ -1,6 +1,6 @@
 [package]
 name = "htmlfmt"
-version = "0.1.1"
+version = "0.1.4"
 edition = "2021"
 description = "High-performance HTML formatter using html5ever"
 license = "MIT OR Apache-2.0"

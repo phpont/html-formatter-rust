@@ -1,0 +1,24 @@
+# Exclude common dev/build files to keep VSIX slim
+**/.git/**
+**/.github/**
+**/.vscode/**
+**/target/**
+**/benches/**
+**/tests/**
+**/examples/**
+**/*.rs
+**/Cargo.toml
+**/Cargo.lock
+**/*.ts
+**/*.map
+**/node_modules/**
+**/.DS_Store
+**/Thumbs.db
+
+# Keep extension runtime files only
+!extension.js
+!package.json
+!LICENSE
+!logo.png
+!bin/**
+tools/**
