@@ -2,9 +2,8 @@ use std::io::{self, Write};
 
 use html5ever::serialize::SerializeOpts;
 use html5ever::serialize::{AttrRef, Serialize, Serializer, TraversalScope};
-use html5ever::{tendril::TendrilSink, LocalName};
-use kuchiki::{parse_html, traits::TendrilSink as _};
-use markup5ever::{local_name, ns, QualName};
+use kuchiki::parse_html;
+use markup5ever::{local_name, ns, LocalName, QualName};
 
 #[derive(Default)]
 struct ElemInfo {

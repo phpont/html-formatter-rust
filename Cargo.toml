@@ -6,8 +6,10 @@ description = "High-performance HTML formatter using html5ever"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-html5ever = "0.35"
-kuchiki = "0.8"
+# Align with kuchiki 0.8.1 which uses html5ever 0.25 and markup5ever 0.11
+html5ever = "0.25"
+markup5ever = "0.11"
+kuchiki = "0.8.1"
 
 [dev-dependencies]
 criterion = "0.5"
