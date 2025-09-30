@@ -1,83 +1,98 @@
-# Rust HTML Formatter
+<h1 align="center">Rust HTML Formatter</h1>
+<p align="center">High‑performance HTML formatter for VS Code powered by a Rust binary.</p>
 
-High‑performance HTML formatter for VS Code powered by a Rust binary (`htmlfmt`). It streams the active editor content over stdin to the Rust formatter and applies the stdout result back into the editor. Works on Windows, Linux, and macOS.
+<p align="center">
+  <a href="https://github.com/phpont/html-formatter-rust/actions/workflows/release.yml"><img alt="Release CI" src="https://github.com/phpont/html-formatter-rust/actions/workflows/release.yml/badge.svg"></a>
+  <a href="https://github.com/phpont/html-formatter-rust/releases"><img alt="Latest Release" src="https://img.shields.io/github/v/release/phpont/html-formatter-rust?logo=github"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <a href="https://github.com/phpont/html-formatter-rust/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/phpont/html-formatter-rust/total?logo=github"></a>
+  <img alt="Platforms" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-informational">
+</p>
 
-Key features
-- Fast parsing via `html5ever` and pretty serialization with correct HTML semantics.
-- Zero temp files: pure stdin/stdout flow.
+---
+
+Overview
+- Fast parsing with `html5ever` and pretty serialization that respects HTML semantics.
+- No temp files: streams editor content via stdin/stdout.
 - Drop‑in formatter for VS Code’s “Format Document” (Shift+Alt+F).
-- Completion popup shows “Formatting completed in X.XXXs”.
+- Completion popup shows exact elapsed time.
 
-Contents
-- Rust binary: `src/` (crate name `htmlfmt`).
-- VS Code extension: `vscode-extension/`.
-- Benchmarks: `benches/format_bench.rs` (Criterion).
-- CI workflow: `.github/workflows/release.yml`.
+Table of Contents
+- Install
+- Usage
+- How It Works
+- CLI Examples
+- Benchmarks
+- Troubleshooting
+- Security
+- Contributing
+- License
 
 Install
-1) Get the `htmlfmt` binary
-- Download: From the GitHub “Releases” page for your OS, then place the binary on your PATH.
+1) Binary
+- Download from the GitHub Releases page and put it on your PATH.
 - Or build from source:
   - Requirements: Rust (stable toolchain) and Cargo
   - Build: `cargo build --release`
   - Install to PATH:
     - Linux/macOS: `sudo cp target/release/htmlfmt /usr/local/bin/`
     - Windows (PowerShell): `Copy-Item target\release\htmlfmt.exe "$env:USERPROFILE\\.cargo\\bin\"` and ensure `%USERPROFILE%\.cargo\bin` is on PATH
-  - Alternatively: `cargo install --path .` will place the binary in Cargo’s bin dir (usually `~/.cargo/bin`).
+  - Alternatively: `cargo install --path .`
 
-2) Install the VS Code extension locally
-- Using VSIX (recommended):
-  - Install CLI: `npm i -g @vscode/vsce`
-  - Package: `cd vscode-extension && vsce package && cd ..`
-  - Install: `code --install-extension vscode-extension/*.vsix`
-- Development host: open `vscode-extension` in VS Code and press F5 to launch an Extension Development Host.
+2) VS Code extension
+- VSIX (recommended):
+  - `npm i -g @vscode/vsce`
+  - `cd vscode-extension && vsce package && cd ..`
+  - `code --install-extension vscode-extension/*.vsix`
+- Dev Host: open `vscode-extension` in VS Code and press F5.
 
 Usage
 - Open a `.html` file in VS Code
 - Run “Format Document” (Shift+Alt+F)
-- The extension pipes the buffer to `htmlfmt` and replaces the editor with the formatted output.
-- A popup confirms success and shows the elapsed time.
+- The buffer is piped to `htmlfmt` and replaced with the formatted output.
+- A popup confirms success with the elapsed time.
 
-How it works
-- Parsing: `html5ever` builds a DOM from the input HTML (via `kuchiki`).
-- Pretty serializer: custom implementation of `html5ever::serialize::Serializer` that
-  - Preserves text semantics (does not alter text/whitespace within `script`, `style`, etc.)
-  - Inserts line breaks and indentation between elements while keeping inline text intact
-  - Correctly handles void elements (e.g., `br`, `img`, `meta`)
-- Streaming: `htmlfmt` reads from stdin and writes formatted HTML to stdout; the extension never touches the filesystem.
+How It Works
+- Parsing: `html5ever` builds a DOM from input HTML (via `kuchiki`).
+- Pretty serializer: implements `html5ever::serialize::Serializer` to
+  - Preserve text semantics (no changes inside `script`, `style`, etc.)
+  - Insert line breaks and indentation between elements while keeping inline text intact
+  - Handle void elements properly (`br`, `img`, `meta`, etc.)
+- Streaming: the binary reads stdin and writes formatted HTML to stdout; no filesystem writes.
 
-CLI quick examples
-- Format a file into place (Unix-like shells):
+CLI Examples
+- Unix-like shells (format in place):
   - `htmlfmt < in.html > out.html && mv out.html in.html`
-- Format via PowerShell:
+- PowerShell:
   - `Get-Content in.html -Raw | htmlfmt | Set-Content in.html -NoNewline`
 
 Benchmarks
-- `cargo bench` runs Criterion benchmarks using the public API `htmlfmt::format_html(&str) -> io::Result<String>`.
-- The dataset includes a large synthetic document to stress parser/serializer throughput. Results vary by machine.
+- Run: `cargo bench`
+- Uses Criterion with a large synthetic document.
+- Public API used: `htmlfmt::format_html(&str) -> io::Result<String>`.
 
 Troubleshooting
-- “htmlfmt binary not found in PATH”
-  - Ensure the binary is installed and accessible from the same shell VS Code uses. On Windows, verify `%USERPROFILE%\.cargo\bin` or the folder containing `htmlfmt.exe` is on PATH. On macOS, VS Code may not inherit shell profiles; set PATH in your shell integration or use code command’s environment.
+- htmlfmt not found in PATH
+  - Confirm the binary is installed and the PATH that VS Code uses includes its directory. On macOS, VS Code may not inherit shell PATH; configure your shell integration or launch code from a terminal.
 - Permission denied / cannot execute
-  - `chmod +x /usr/local/bin/htmlfmt` on Unix; on macOS with Gatekeeper, allow execution in Security & Privacy if prompted.
+  - `chmod +x /usr/local/bin/htmlfmt` (Unix). On macOS, allow the binary under System Settings → Privacy & Security if prompted.
 - Conflicts with other formatters
-  - In VS Code settings, set “Default Formatter” for HTML to “Rust HTML Formatter”. You can also disable other HTML formatters.
-- Formatting changes whitespace inside <script>/<style>
-  - The serializer preserves rawtext elements; if you observe unexpected changes, please open an issue with a minimal repro.
-- Large files or memory usage
-  - `htmlfmt` processes the entire document in memory; for extremely large files, ensure sufficient RAM or consider chunking workflows.
-- Windows newline handling (CRLF)
-  - The formatter outputs `\n` line endings. Configure VS Code to normalize line endings on save if you require CRLF.
+  - Set the default formatter for HTML to “Rust HTML Formatter” in VS Code settings.
+- Unexpected whitespace changes inside <script>/<style>
+  - The serializer preserves rawtext elements. If you observe issues, open an issue with a minimal repro.
+- Large files / memory
+  - The entire document is held in memory. For very large HTML, ensure sufficient RAM.
+- Newline normalization on Windows
+  - Output uses `\n`. Configure VS Code to normalize line endings on save if CRLF is required.
 - Remote / WSL
-  - Install `htmlfmt` inside the same remote/WSL environment where the workspace is opened so the PATH resolves correctly.
+  - Install `htmlfmt` inside the same remote/WSL environment where the workspace is opened.
 
-Security and privacy
-- No network calls; data never leaves your machine.
-- The extension only launches a local process (`htmlfmt`) and communicates via stdin/stdout.
+Security
+- No network calls. Data stays local.
+- The extension only launches the local `htmlfmt` process and communicates via stdin/stdout.
 
 Contributing
-- Issues and pull requests are welcome. Please include example HTML that demonstrates the behavior you want to improve.
+- Issues and PRs are welcome. Please include minimal repro HTML when reporting formatting concerns.
 
 License
-- MIT License. This repository depends on crates that are MIT/Apache‑2.0 compatible. MIT is chosen for simplicity and broad reuse.
+- MIT License. See `LICENSE`.
