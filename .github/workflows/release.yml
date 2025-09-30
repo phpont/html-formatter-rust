@@ -1,0 +1,59 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  build:
+    name: Build ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build (release)
+        run: cargo build --release
+
+      - name: Prepare artifact
+        id: prep
+        shell: bash
+        run: |
+          set -euo pipefail
+          BIN_NAME=htmlfmt
+          case "${{ runner.os }}" in
+            Windows)
+              SRC="target/release/${BIN_NAME}.exe"
+              OUT="${BIN_NAME}-windows-x86_64.exe"
+              ;;
+            macOS)
+              SRC="target/release/${BIN_NAME}"
+              OUT="${BIN_NAME}-macos-x86_64"
+              ;;
+            Linux)
+              SRC="target/release/${BIN_NAME}"
+              OUT="${BIN_NAME}-linux-x86_64"
+              ;;
+          esac
+          cp "$SRC" "$OUT"
+          echo "artifact=$OUT" >> $GITHUB_OUTPUT
+
+      - name: Upload release asset
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          files: ${{ steps.prep.outputs.artifact }}
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: false
+

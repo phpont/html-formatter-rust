@@ -1,0 +1,31 @@
+{
+  "name": "rust-html-formatter",
+  "displayName": "Rust HTML Formatter",
+  "description": "Format .html via a fast Rust binary (htmlfmt) over stdin/stdout.",
+  "publisher": "rust-html-formatter",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Formatters"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:html"
+  ],
+  "contributes": {
+    "configurationDefaults": {
+      "[html]": {
+        "editor.defaultFormatter": "rust-html-formatter.rust-html-formatter"
+      }
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-user/html-formatter-rust"
+  },
+  "license": "MIT",
+  "scripts": {},
+  "devDependencies": {}
+}

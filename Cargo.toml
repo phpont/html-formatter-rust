@@ -1,0 +1,22 @@
+[package]
+name = "htmlfmt"
+version = "0.1.0"
+edition = "2021"
+description = "High-performance HTML formatter using html5ever"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+html5ever = "0.35"
+kuchiki = "0.8"
+
+[dev-dependencies]
+criterion = "0.5"
+
+[[bench]]
+name = "format_bench"
+harness = false
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
