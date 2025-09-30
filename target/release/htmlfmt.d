@@ -1,0 +1,1 @@
+C:\Users\User\Documents\GitHub\html-formatter-rust\target\release\htmlfmt.exe: C:\Users\User\Documents\GitHub\html-formatter-rust\src\lib.rs C:\Users\User\Documents\GitHub\html-formatter-rust\src\main.rs

@@ -1,14 +1,13 @@
 [package]
 name = "htmlfmt"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "High-performance HTML formatter using html5ever"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-# Align with kuchiki 0.8.1 which uses html5ever 0.25 and markup5ever 0.11
+# Align with kuchiki 0.8.1 which uses html5ever 0.25 (which re-exports the needed types/macros)
 html5ever = "0.25"
-markup5ever = "0.11"
 kuchiki = "0.8.1"
 
 [dev-dependencies]

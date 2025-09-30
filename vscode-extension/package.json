@@ -3,7 +3,7 @@
   "displayName": "Rust HTML Formatter",
   "description": "Format .html via a fast Rust binary (htmlfmt) over stdin/stdout.",
   "publisher": "rust-html-formatter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "engines": {
     "vscode": "^1.75.0"
   },
