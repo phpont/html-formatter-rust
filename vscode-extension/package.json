@@ -2,7 +2,7 @@
   "name": "rust-html-formatter",
   "displayName": "Rust HTML Formatter",
   "description": "Format .html via a fast Rust binary (htmlfmt) over stdin/stdout.",
-  "publisher": "rust-html-formatter",
+  "publisher": "phpont",
   "version": "0.1.4",
   "engines": {
     "vscode": "^1.75.0"

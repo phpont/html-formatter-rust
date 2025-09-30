@@ -41,16 +41,25 @@ function getJson(url) {
   });
 }
 
-function download(url, dest) {
+function download(url, dest, redirects = 0) {
   return new Promise((resolve, reject) => {
     const dir = path.dirname(dest);
     fs.mkdirSync(dir, { recursive: true });
-    const f = fs.createWriteStream(dest);
-    https.get(url, res => {
+    const req = https.get(url, { headers: { 'User-Agent': 'rust-html-formatter-fetcher' } }, res => {
+      if (res.statusCode && [301, 302, 303, 307, 308].includes(res.statusCode)) {
+        if (redirects > 5) { reject(new Error('Too many redirects')); res.resume(); return; }
+        const loc = res.headers.location;
+        if (!loc) { reject(new Error('Redirect without Location header')); res.resume(); return; }
+        res.resume();
+        download(loc, dest, redirects + 1).then(resolve, reject);
+        return;
+      }
       if (res.statusCode !== 200) { reject(new Error('HTTP ' + res.statusCode)); res.resume(); return; }
+      const f = fs.createWriteStream(dest);
       res.pipe(f);
       f.on('finish', () => f.close(resolve));
-    }).on('error', (err) => { try { fs.unlinkSync(dest); } catch (_) {} reject(err); });
+    });
+    req.on('error', (err) => { try { fs.unlinkSync(dest); } catch (_) {} reject(err); });
   });
 }
 
@@ -72,4 +81,3 @@ function download(url, dest) {
   }
   console.log('Done. Binaries saved under bin/ ready for vsce packaging.');
 })().catch(e => { console.error(e); process.exit(1); });
-

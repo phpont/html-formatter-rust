@@ -148,22 +148,34 @@ async function downloadLatestBinary(context) {
     throw new Error('No matching binary found in latest release');
   }
 
-  await new Promise((resolve, reject) => {
-    const file = fs.createWriteStream(dst);
-    const req = https.get(asset.browser_download_url, (res) => {
-      if (res.statusCode !== 200) {
-        reject(new Error('Download status ' + res.statusCode));
-        res.resume();
-        return;
-      }
-      res.pipe(file);
-      file.on('finish', () => file.close(resolve));
+  async function downloadFollow(url, dest, redirects = 0) {
+    return new Promise((resolve, reject) => {
+      const req = https.get(url, { headers: { 'User-Agent': 'rust-html-formatter-extension' } }, (res) => {
+        if (res.statusCode && [301, 302, 303, 307, 308].includes(res.statusCode)) {
+          if (redirects > 5) { reject(new Error('Too many redirects')); res.resume(); return; }
+          const loc = res.headers.location;
+          if (!loc) { reject(new Error('Redirect without Location header')); res.resume(); return; }
+          res.resume();
+          downloadFollow(loc, dest, redirects + 1).then(resolve, reject);
+          return;
+        }
+        if (res.statusCode !== 200) {
+          reject(new Error('Download status ' + res.statusCode));
+          res.resume();
+          return;
+        }
+        const file = fs.createWriteStream(dest);
+        res.pipe(file);
+        file.on('finish', () => file.close(resolve));
+      });
+      req.on('error', (err) => {
+        try { fs.unlinkSync(dest); } catch (_) {}
+        reject(err);
+      });
     });
-    req.on('error', (err) => {
-      try { fs.unlinkSync(dst); } catch (_) {}
-      reject(err);
-    });
-  });
+  }
+
+  await downloadFollow(asset.browser_download_url, dst);
 
   if (process.platform !== 'win32') {
     try { await fs.promises.chmod(dst, 0o755); } catch (_) {}
