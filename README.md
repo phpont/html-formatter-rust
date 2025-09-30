@@ -100,19 +100,19 @@ Security
 - No network calls. Data stays local.
 - The extension only launches the local `htmlfmt` process and communicates via stdin/stdout.
 
-Release Process (0.1.4)
+Release Process (0.1.5)
 - Bump versions (done):
-  - Crate: `Cargo.toml` → `0.1.4`
-  - Extension: `vscode-extension/package.json` → `0.1.4`
+  - Crate: `Cargo.toml` → `0.1.5`
+  - Extension: `vscode-extension/package.json` → `0.1.5`
   - Changelog: `CHANGELOG.md` updated
 - Optional: bundle binaries into VSIX (offline installs)
   - `cd vscode-extension && npm run prepare:bins`
 - Package the extension
   - `vsce package`
 - Tag and push to trigger CI release assets
-  - `git add -A && git commit -m "chore: release v0.1.4"`
-  - `git tag -a v0.1.4 -m "v0.1.4"`
-  - `git push origin main && git push origin v0.1.4`
+  - `git add -A && git commit -m "chore: release v0.1.5"`
+  - `git tag -a v0.1.5 -m "v0.1.5"`
+  - `git push origin main && git push origin v0.1.5`
 - Verify assets on GitHub Releases and install the VSIX locally.
 
 Publish to Marketplace (VS Code)
@@ -122,7 +122,7 @@ Publish to Marketplace (VS Code)
 - Login: `vsce login <your-publisher>` (use a Personal Access Token)
 - From `vscode-extension/`:
   - If bundling binaries: `npm run prepare:bins`
-  - Publish: `vsce publish 0.1.4` (or just `vsce publish` after bumping version)
+  - Publish: `vsce publish 0.1.5` (or just `vsce publish` after bumping version)
 - Test from the Marketplace page (verify auto‑download/packaged binaries work offline).
 
 Contributing

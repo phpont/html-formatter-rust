@@ -28,4 +28,11 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 ### Changed
 - Discovery order expanded and persisted user-level installed path.
 - UX improvements: prompt to select/install when binary is missing.
+## [0.1.5] - 2025-09-30
+### Added
+- CI builds multi-arch artifacts (Linux x86_64/aarch64, macOS x86_64/arm64, Windows x86_64/arm64) with names consumed by the extension and tools.
+
+### Changed
+- Extension publisher set to `phpont` and repository metadata corrected for Marketplace display.
+- Robust redirect handling for GitHub asset downloads in both the extension and the fetch script.
 
